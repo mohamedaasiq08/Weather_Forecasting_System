@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Forecasting System</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌤 Weather Forecasting System</h1>
+    <p>Check current weather and 5-day forecasts</p>
+
+    <form method="POST">
+        <input type="text"
+               name="city"
+               placeholder="Enter city name"
+               required>
+
+        <button type="submit">Search Weather</button>
+    </form>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if weather %}
+
+    <div class="weather-card">
+
+        <h2>{{ weather.city }}, {{ weather.country }}</h2>
+
+        <h1>{{ weather.temperature }} °C</h1>
+
+        <p>Feels like: {{ weather.feels_like }} °C</p>
+
+        <div class="details">
+
+            <div>
+                <h3>💧 Humidity</h3>
+                <p>{{ weather.humidity }}%</p>
+            </div>
+
+            <div>
+                <h3>💨 Wind Speed</h3>
+                <p>{{ weather.wind }} km/h</p>
+            </div>
+
+        </div>
+
+        <p>Weather code: {{ weather.code }}</p>
+
+    </div>
+
+    <h2>5-Day Weather Forecast</h2>
+
+    <div class="forecast">
+
+        {% for day in forecast %}
+
+        <div class="forecast-card">
+
+            <h3>{{ day.date }}</h3>
+
+            <p>Max: {{ day.max }} °C</p>
+            <p>Min: {{ day.min }} °C</p>
+            <p>Rain: {{ day.rain }}%</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
