@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weather Search History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="navbar">
+    <h2>🌦 Weather Forecast 2.0</h2>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/history">Search History</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="history-section">
+
+        <h1>🕒 Search History</h1>
+
+        <p>Your previously searched cities.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        {% if records %}
+
+        <div class="history-list">
+
+            {% for record in records %}
+
+            <div class="history-card">
+
+                <div>
+                    <h3>📍 {{ record[1] }}</h3>
+                    <p>{{ record[2] }}</p>
+                </div>
+
+                <form action="/" method="POST">
+                    <input
+                        type="hidden"
+                        name="city"
+                        value="{{ record[1] }}"
+                    >
+                    <button type="submit">View Weather</button>
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <form action="/clear-history" method="POST"
+              onsubmit="return confirm('Clear all search history?');">
+
+            <button type="submit" class="delete-button">
+                Clear All History
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="welcome-card">
+            <h2>No Search History</h2>
+            <p>Search for a city to see your history here.</p>
+            <a href="/" class="home-button">Go to Dashboard</a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>Weather Forecasting System 2.0</p>
+</footer>
+
+</body>
+</html>

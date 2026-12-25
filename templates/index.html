@@ -1,83 +1,411 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Weather Forecasting System</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weather Forecasting System 2.0</title>
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
 
-<div class="container">
+    <!-- Navigation Bar -->
+    <header class="navbar">
 
-    <h1>🌤 Weather Forecasting System</h1>
-    <p>Check current weather and 5-day forecasts</p>
+        <h2>🌦 Weather Forecast 2.0</h2>
 
-    <form method="POST">
-        <input type="text"
-               name="city"
-               placeholder="Enter city name"
-               required>
+        <nav>
+            <a href="{{ url_for('home') }}">Dashboard</a>
+            <a href="{{ url_for('history') }}">Search History</a>
+        </nav>
 
-        <button type="submit">Search Weather</button>
-    </form>
+    </header>
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
 
-    {% if weather %}
+    <main class="container">
 
-    <div class="weather-card">
+        <!-- Search Section -->
+        <section class="hero">
 
-        <h2>{{ weather.city }}, {{ weather.country }}</h2>
+            <h1>Weather Forecasting System</h1>
 
-        <h1>{{ weather.temperature }} °C</h1>
+            <p>
+                Discover current weather and 7-day forecasts.
+            </p>
 
-        <p>Feels like: {{ weather.feels_like }} °C</p>
+            <form method="POST"
+                  action="{{ url_for('home') }}"
+                  class="search-box">
 
-        <div class="details">
+                <input
+                    type="text"
+                    name="city"
+                    placeholder="Enter city name..."
+                    autocomplete="off"
+                    required
+                >
 
-            <div>
-                <h3>💧 Humidity</h3>
-                <p>{{ weather.humidity }}%</p>
+                <button type="submit">
+                    Search Weather
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="alert {{ category }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- Weather Information -->
+        {% if weather %}
+
+        <section class="current-weather">
+
+            <div class="weather-main">
+
+                <p class="location">
+                    📍 {{ weather.city }}, {{ weather.country }}
+                </p>
+
+                <div class="weather-icon">
+                    {{ weather.icon }}
+                </div>
+
+                <h1>
+                    {{ weather.temperature }}°C
+                </h1>
+
+                <h3>
+                    {{ weather.condition }}
+                </h3>
+
+                <p>
+                    Feels like {{ weather.feels_like }}°C
+                </p>
+
             </div>
 
-            <div>
-                <h3>💨 Wind Speed</h3>
-                <p>{{ weather.wind }} km/h</p>
+
+            <!-- Weather Details -->
+            <div class="weather-details">
+
+                <div class="detail-card">
+
+                    <span>💧</span>
+
+                    <h3>Humidity</h3>
+
+                    <p>{{ weather.humidity }}%</p>
+
+                </div>
+
+
+                <div class="detail-card">
+
+                    <span>💨</span>
+
+                    <h3>Wind Speed</h3>
+
+                    <p>{{ weather.wind }} km/h</p>
+
+                </div>
+
+
+                <div class="detail-card">
+
+                    <span>🌧️</span>
+
+                    <h3>Precipitation</h3>
+
+                    <p>{{ weather.precipitation }} mm</p>
+
+                </div>
+
+
+                <div class="detail-card">
+
+                    <span>🌡️</span>
+
+                    <h3>Feels Like</h3>
+
+                    <p>{{ weather.feels_like }}°C</p>
+
+                </div>
+
             </div>
 
-        </div>
+        </section>
 
-        <p>Weather code: {{ weather.code }}</p>
 
-    </div>
+        <!-- 7 Day Forecast -->
+        <section class="forecast-section">
 
-    <h2>5-Day Weather Forecast</h2>
+            <h2>📅 7-Day Weather Forecast</h2>
 
-    <div class="forecast">
+            <div class="forecast-grid">
 
-        {% for day in forecast %}
+                {% for day in weather.forecast %}
 
-        <div class="forecast-card">
+                <div class="forecast-card">
 
-            <h3>{{ day.date }}</h3>
+                    <h3>{{ day.date }}</h3>
 
-            <p>Max: {{ day.max }} °C</p>
-            <p>Min: {{ day.min }} °C</p>
-            <p>Rain: {{ day.rain }}%</p>
+                    <div class="forecast-icon">
+                        {{ day.icon }}
+                    </div>
 
-        </div>
+                    <p>{{ day.condition }}</p>
 
-        {% endfor %}
+                    <h3>
+                        {{ day.max_temp }}°C /
+                        {{ day.min_temp }}°C
+                    </h3>
 
-    </div>
+                    <p>
+                        🌧 Rain chance: {{ day.rain }}%
+                    </p>
 
-    {% endif %}
+                </div>
 
-</div>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Temperature Chart -->
+        <section class="chart-section">
+
+            <h2>📊 Temperature Analysis</h2>
+
+            <div class="chart-container">
+
+                <canvas id="temperatureChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- Safely pass Flask data to JavaScript -->
+        <script id="weather-data" type="application/json">
+            {
+                "dates": {{ weather.dates | tojson }},
+                "maxTemps": {{ weather.max_temps | tojson }},
+                "minTemps": {{ weather.min_temps | tojson }}
+            }
+        </script>
+
+
+        <script>
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                const dataElement = document.getElementById(
+                    "weather-data"
+                );
+
+                if (!dataElement || typeof Chart === "undefined") {
+                    console.error("Chart.js or weather data is unavailable.");
+                    return;
+                }
+
+                const weatherData = JSON.parse(
+                    dataElement.textContent
+                );
+
+                const dates = weatherData.dates;
+                const maxTemps = weatherData.maxTemps;
+                const minTemps = weatherData.minTemps;
+
+                const chartCanvas = document.getElementById(
+                    "temperatureChart"
+                );
+
+                if (!chartCanvas) {
+                    return;
+                }
+
+                new Chart(chartCanvas, {
+
+                    type: "line",
+
+                    data: {
+
+                        labels: dates,
+
+                        datasets: [
+
+                            {
+                                label: "Maximum Temperature (°C)",
+
+                                data: maxTemps,
+
+                                borderColor: "#f97316",
+
+                                backgroundColor: "rgba(249, 115, 22, 0.15)",
+
+                                borderWidth: 3,
+
+                                tension: 0.4,
+
+                                fill: true
+                            },
+
+                            {
+                                label: "Minimum Temperature (°C)",
+
+                                data: minTemps,
+
+                                borderColor: "#38bdf8",
+
+                                backgroundColor: "rgba(56, 189, 248, 0.15)",
+
+                                borderWidth: 3,
+
+                                tension: 0.4,
+
+                                fill: true
+                            }
+
+                        ]
+
+                    },
+
+                    options: {
+
+                        responsive: true,
+
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        plugins: {
+
+                            legend: {
+
+                                display: true,
+
+                                labels: {
+                                    color: "#ffffff"
+                                }
+
+                            }
+
+                        },
+
+                        scales: {
+
+                            x: {
+
+                                ticks: {
+                                    color: "#ffffff"
+                                },
+
+                                grid: {
+                                    color: "rgba(255,255,255,0.1)"
+                                }
+
+                            },
+
+                            y: {
+
+                                ticks: {
+                                    color: "#ffffff"
+                                },
+
+                                title: {
+
+                                    display: true,
+
+                                    text: "Temperature (°C)",
+
+                                    color: "#ffffff"
+
+                                },
+
+                                grid: {
+                                    color: "rgba(255,255,255,0.1)"
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                });
+
+            });
+
+        </script>
+
+
+        {% else %}
+
+
+        <!-- Welcome Section -->
+        <section class="welcome-card">
+
+            <div class="welcome-icon">
+                🌤️
+            </div>
+
+            <h2>
+                Welcome to Weather Forecast 2.0
+            </h2>
+
+            <p>
+                Search for a city to discover its latest weather conditions.
+            </p>
+
+        </section>
+
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <p>
+            Weather Forecasting System 2.0 |
+            Python Flask Project
+        </p>
+
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
 </body>
+
 </html>
